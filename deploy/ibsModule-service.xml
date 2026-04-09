@@ -1,0 +1,33 @@
+<!--
+  WinSW 설정 파일
+  https://github.com/winsw/winsw/releases 에서 WinSW-x64.exe 다운로드 후
+  이 파일과 같은 폴더에 ibsModule-service.exe 로 이름 변경하여 배치
+-->
+<service>
+  <id>ibsModule</id>
+  <name>IBS Fire Event Module</name>
+  <description>KAIST IBS 화재 이벤트 수신 모듈 (NMux TCP Client)</description>
+
+  <!-- Java 17 경로 (운영 서버에 맞게 수정) -->
+  <executable>%JAVA_HOME%\bin\java.exe</executable>
+  <arguments>-jar "%BASE%\ibsModule-0.0.1-SNAPSHOT.jar" --spring.profiles.active=prod</arguments>
+
+  <!-- 로그 경로 (stdout/stderr → WinSW 자체 로그) -->
+  <log mode="roll-by-date">
+    <logpath>%BASE%\logs\service</logpath>
+  </log>
+
+  <!-- 서비스 시작 시 작업 디렉토리 -->
+  <workingdirectory>%BASE%</workingdirectory>
+
+  <!-- 서비스 실패 시 자동 재시작 -->
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="none"/>
+
+  <!-- JVM 옵션 -->
+  <env name="JAVA_OPTS" value="-Xms256m -Xmx512m"/>
+
+  <!-- 종료 시 graceful shutdown 대기 -->
+  <stoptimeout>30 sec</stoptimeout>
+</service>
